@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
         //     'name' => 'Test User',
         //     'email' => 'test@example.com',
         // ]);
+        
         Storage::deleteDirectory('imagenes');
         Storage::makeDirectory('imagenes');
         Post::factory(50)->create();

@@ -12,7 +12,9 @@ class PostController extends Controller
      */
     public function index()
     {
-        //
+        //return "Esto es el método index"; 
+        $post = Post::orderBy('id', 'desc')->paginate(5);
+        return view('posts.index', ['posts' => $post]);
     }
 
     /**
@@ -20,7 +22,7 @@ class PostController extends Controller
      */
     public function create()
     {
-        //
+        return view('posts.create');
     }
 
     /**
@@ -28,15 +30,9 @@ class PostController extends Controller
      */
     public function store(Request $request)
     {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Post $post)
-    {
-        //
+        $request->validate(self::rules());
+        Post::create($request->all());
+        return redirect()->route('posts.index')->with('mensaje', 'Post guardado');
     }
 
     /**
@@ -44,7 +40,7 @@ class PostController extends Controller
      */
     public function edit(Post $post)
     {
-        //
+        return view('posts.edit', compact('post'));
     }
 
     /**
@@ -52,7 +48,9 @@ class PostController extends Controller
      */
     public function update(Request $request, Post $post)
     {
-        //
+        $request->validate(self::rules($post->id));
+        $post->update($request->all());
+        return redirect()->route('posts.index')->with('mensaje', 'Post editado');
     }
 
     /**
@@ -60,6 +58,17 @@ class PostController extends Controller
      */
     public function destroy(Post $post)
     {
-        //
+        $post->delete();
+        return redirect()->route('posts.index')->with('mensaje', 'Post borrado');
+    }
+
+    private static function rules(?int $id = null): array
+    {
+        return [
+            'titulo' => ['required', 'string', 'min:3', 'max:100', 'unique:posts,titulo,' . $id],
+            'contenido' => ['required', 'string', 'min:15', 'max:250'],
+            'estado' => ['required', 'in:Publicado,Borrador'],
+            'imagen' => ['nullable', 'image', 'max:2048']
+        ];
     }
 }
